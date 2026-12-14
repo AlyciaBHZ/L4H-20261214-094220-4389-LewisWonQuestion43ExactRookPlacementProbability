@@ -12,19 +12,6 @@
   "targets": {
     "proposition": {
       "kind": "open-question",
-      "state": "preparing",
-      "target_digest": "8f0b00a844b1149e3b89f23f2ae2ef4f7456684cc11a6197368d87bf1765f98b",
-      "source": {
-        "revision": "e17c190748f216b928748e7d61092a579d530960",
-        "path": "README.md",
-        "sha256": "709d819913b7ec8f2815f06193352c00f78936cc096fcf8bbda3eebd6eebb90d",
-        "authors": [
-          "Joel Brewster Lewis",
-          "Robert Won"
-        ],
-        "locator": "Section 4.3, Question 4.3, first part, printed and PDF page 22.",
-        "prior_credit": "Lewis and Won posed the exact-probability question in arXiv v1 and gave small-grid counts on page 22."
-      },
       "reading": {
         "en": {
           "statement": "Fix $n\\ge 1$ and choose an $n\\times n$ grid uniformly. Use the following row recurrence to evaluate the probability that it admits a complete rook placement. A row mask is a subset of $[n] = \\{1,\\ldots,n\\}$. For a mask $W$, let $\\mathcal R(W)$ consist of the subsets of $W$ that meet each maximal interval of $W$ exactly once.\n\nThe table $D_0$ has a single entry of weight $1$ at $(\\varnothing,\\{\\varnothing\\})$. For every entry $(U,\\mathcal F)$ of $D_k$ and every next row mask $W\\subseteq[n]$, form\n$$\n\\mathcal F'=\\{(S\\cap W)\\cup R : S\\in\\mathcal F,\\ U\\setminus W\\subseteq S,\\ R\\in\\mathcal R(W),\\ R\\cap S=\\varnothing\\}.\n$$\nIf $\\mathcal F'\\ne\\varnothing$, add $D_k(U,\\mathcal F)$ to the entry $(W,\\mathcal F')$ of $D_{k+1}$. All entries of $D_{k+1}$ start at zero. Then the exact probability is\n$$\n\\Pr(\\text{at least one complete rook placement})\n = 2^{-n^2}\\sum_{(U,\\mathcal F):\\,U\\in\\mathcal F}D_n(U,\\mathcal F).\n$$",
@@ -36,7 +23,44 @@
           "title": "均匀随机方形填字棋盘上存在完整车摆放的精确概率（Lewis–Won 问题 4.3 首问）",
           "value": "逐行递推将纵向白格段的占用可能性相同的棋盘前缀合并，可求任意正整数尺寸的存在概率。"
         }
-      }
+      },
+      "review": {
+        "boundary_cases": "第零层只有一个空前缀，可能性族含唯一的空掩码。全黑棋盘沿此状态走到底并通过，单格白段的车由该白格强制。全白棋盘可沿对角线摆放，只有两个相邻白格的棋盘在 n≥2 时失败。底边将所有开放纵段视为结束。",
+        "correspondence": {
+          "conclusion": "存在完整摆放的棋盘比例恰为递推表在第 n 层所有满足 U∈F 的条目权重之和乘以 2 的负 n² 次幂。Lean 将两个自然数计数转为有理数，并除以同一个正分母。",
+          "correspondence": "冻结 README 的英文题面、假设、标题和来源与登记英文逐字一致。双语递推集合式逐字一致，末式仅替换概率事件的文字。正整数范围、行选择、初值、非空时加权、底边筛选和分母逐项对应目标。",
+          "definitions": "第 3 页允许任意黑白方格数组，横词和纵词是同行或同列内的极大连续白格段。目标用白格有限集表示棋盘，用同一行或列的闭区间全白判定同段，再用每段恰有一车定义完整性。",
+          "hypotheses": "任意正整数 n，每块 n×n 黑白棋盘等权。样本包含全黑、全白和只有单格白段的棋盘，且任意行掩码都可出现。",
+          "reviewer": "site-review-_eqjB_1eGeiD0WmCI-Puqc7CcMluJmBHbO-Co_3oaYc",
+          "scope": "冻结稿对应固定 n 的无条件存在概率。论文第 22 页随后另问 n 趋于无穷的行为和摆放数的期望，第 23 页另讨论按黑格数或密度条件化。Lewis 与 Won 获得首问、定义与小规模计数的出处归功，逐行递推是冻结题面对首问的具体化。",
+          "source_statement": "arXiv:2609.03081v1 第 4.3 节印刷及 PDF 第 22 页，固定文本第 1122 行。原句为“Question 4.3. Fix a positive integer n. What fraction of n × n grids admit a rook placement?” 第 3 页规定后文的 rook placement 指完整非攻击摆放。"
+        },
+        "dependencies": "冻结目标依赖 Mathlib 和本地有限集定义。论文第 3 页的完美匹配等价用于独立枚举。固定旧评审记录的稀疏上界、固定密度极限、置换棋盘结论和摆放数可实现性各有不同的假设或结论，因而不直接给出冻结等式。",
+        "domains": "尺寸、层数及权重在自然数中，棋盘格用 Fin n 的笛卡尔积。Fin n 的索引从零开始，与题面的从一开始相差一个单位。行、开放纵段占用及其可能性族用有限集合，概率在有理数中。",
+        "evidence": {
+          "audit_sha256": "148743c801ed2474957eda4ffa7b8c80e343b8f536a01eea47d03b20fa297feb",
+          "owner_pull_request": 1,
+          "proposal_sha256": "ad152850b1fa6ba66fb841db527f0691468261100aafdf2c07a9d7bd2af6e610"
+        },
+        "nonvacuity": "任意正尺寸有全黑和全白的成功棋盘。独立完美匹配枚举与行递推在 n 为 1、2、3、4 时均得成功棋盘数 2、12、217、12982。二阶概率为四分之三，期望摆放数为十六分之十三。",
+        "preparer": "site-publication-e17c190748f216b928748e7d61092a579d530960",
+        "reviewer": "site-review-_eqjB_1eGeiD0WmCI-Puqc7CcMluJmBHbO-Co_3oaYc",
+        "source_sha256": "709d819913b7ec8f2815f06193352c00f78936cc096fcf8bbda3eebd6eebb90d",
+        "target_digest": "8f0b00a844b1149e3b89f23f2ae2ef4f7456684cc11a6197368d87bf1765f98b"
+      },
+      "source": {
+        "authors": [
+          "Joel Brewster Lewis",
+          "Robert Won"
+        ],
+        "locator": "Section 4.3, Question 4.3, first part, printed and PDF page 22.",
+        "path": "README.md",
+        "prior_credit": "Lewis and Won posed the exact-probability question in arXiv v1 and gave small-grid counts on page 22.",
+        "revision": "e17c190748f216b928748e7d61092a579d530960",
+        "sha256": "709d819913b7ec8f2815f06193352c00f78936cc096fcf8bbda3eebd6eebb90d"
+      },
+      "state": "ready",
+      "target_digest": "8f0b00a844b1149e3b89f23f2ae2ef4f7456684cc11a6197368d87bf1765f98b"
     }
   }
 }

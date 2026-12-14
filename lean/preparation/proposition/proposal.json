@@ -1,0 +1,130 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Fix $n\\ge 1$ and choose an $n\\times n$ grid uniformly.",
+      "id": "positive-square-size",
+      "lean_fragment": "/-- Lewis–Won Question 4.3, first part, for the uniform distribution on all square grids. -/\ndef wishpool_target_prop : Prop :=\n  ∀ n : ℕ, 0 < n →\n    (LewisWon43AdmittingCount n : ℚ) / (2 : ℚ) ^ (n * n) =\n    (LewisWon43RecurrenceCount n : ℚ) / (2 : ℚ) ^ (n * n)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "All $2^{n^2}$ black-and-white colorings are equally likely, including the all-black grid.",
+      "id": "uniform-sample-space",
+      "lean_fragment": "/-- The numerator obtained by counting successful boards in the uniform sample space. -/\nnoncomputable def LewisWon43AdmittingCount (n : ℕ) : ℕ := by\n  classical\n  exact ((Finset.univ : Finset (LewisWon43Cell n)).powerset.filter\n    (fun W => ∃ R : Finset (LewisWon43Cell n), LewisWon43IsComplete W R)).card",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A complete rook placement is a subset of the white cells containing exactly one cell in each maximal contiguous horizontal or vertical white run.",
+      "id": "complete-placement",
+      "lean_fragment": "def LewisWon43SameAcross {n : ℕ} (W : Finset (LewisWon43Cell n))\n    (c d : LewisWon43Cell n) : Prop :=\n  c.1 = d.1 ∧ ∀ j : Fin n, min c.2 d.2 ≤ j → j ≤ max c.2 d.2 → (c.1, j) ∈ W\n\ndef LewisWon43SameDown {n : ℕ} (W : Finset (LewisWon43Cell n))\n    (c d : LewisWon43Cell n) : Prop :=\n  c.2 = d.2 ∧ ∀ i : Fin n, min c.1 d.1 ≤ i → i ≤ max c.1 d.1 → (i, c.2) ∈ W\n\n/-- Each maximal horizontal and vertical white run contains exactly one rook. -/\ndef LewisWon43IsComplete {n : ℕ} (W R : Finset (LewisWon43Cell n)) : Prop :=\n  R ⊆ W ∧\n  ∀ c ∈ W,\n    (∃! d : LewisWon43Cell n, d ∈ R ∧ LewisWon43SameAcross W c d) ∧\n    (∃! d : LewisWon43Cell n, d ∈ R ∧ LewisWon43SameDown W c d)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A row mask is a subset of $[n] = \\{1,\\ldots,n\\}$. For a mask $W$, let $\\mathcal R(W)$ consist of the subsets of $W$ that meet each maximal interval of $W$ exactly once.",
+      "id": "row-masks-and-choices",
+      "lean_fragment": "abbrev LewisWon43Mask (n : ℕ) := Finset (Fin n)\n\n/-- Last row's white columns and the family of possible occupied vertical-run masks. -/\nabbrev LewisWon43State (n : ℕ) := LewisWon43Mask n × Finset (LewisWon43Mask n)\n\ndef LewisWon43AllMasks (n : ℕ) : Finset (LewisWon43Mask n) :=\n  (Finset.univ : LewisWon43Mask n).powerset\n\ndef LewisWon43Interval {n : ℕ} (c d : Fin n) : LewisWon43Mask n :=\n  Finset.univ.filter fun j => min c d ≤ j ∧ j ≤ max c d\n\n/-- Choose one rook from each horizontal white run of the new row. -/\ndef LewisWon43RowChoices {n : ℕ} (W : LewisWon43Mask n) : Finset (LewisWon43Mask n) :=\n  W.powerset.filter fun R =>\n    (W.filter fun c => (R.filter fun d => LewisWon43Interval c d ⊆ W).card = 1) = W",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The table $D_0$ has a single entry of weight $1$ at $(\\varnothing,\\{\\varnothing\\})$.",
+      "id": "initial-table",
+      "lean_fragment": "def LewisWon43PrefixCounts (n : ℕ) : ℕ → Finset (LewisWon43State n × ℕ)\n  | 0 => {((∅, {∅}), 1)}\n  | k + 1 => LewisWon43Advance (LewisWon43PrefixCounts n k)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "U\\setminus W\\subseteq S",
+      "id": "close-vertical-runs",
+      "lean_fragment": "/-- A vertical run that ends must be occupied. A continuing run cannot take a second rook. -/\ndef LewisWon43AppendRow {n : ℕ} (state : LewisWon43State n) (W : LewisWon43Mask n) :\n    LewisWon43State n :=\n  let (U, family) := state\n  (W, (family.filter fun S => (U \\ W) ⊆ S).biUnion fun S =>\n    ((LewisWon43RowChoices W).filter fun R => R ∩ S = ∅).image fun R => (S ∩ W) ∪ R)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "\\mathcal F'=\\{(S\\cap W)\\cup R : S\\in\\mathcal F,\\ U\\setminus W\\subseteq S,\\ R\\in\\mathcal R(W),\\ R\\cap S=\\varnothing\\}.",
+      "id": "extend-occupied-family",
+      "lean_fragment": "def LewisWon43AppendRow {n : ℕ} (state : LewisWon43State n) (W : LewisWon43Mask n) :\n    LewisWon43State n :=\n  let (U, family) := state\n  (W, (family.filter fun S => (U \\ W) ⊆ S).biUnion fun S =>\n    ((LewisWon43RowChoices W).filter fun R => R ∩ S = ∅).image fun R => (S ∩ W) ∪ R)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "If $\\mathcal F'\\ne\\varnothing$, add $D_k(U,\\mathcal F)$ to the entry $(W,\\mathcal F')$ of $D_{k+1}$. All entries of $D_{k+1}$ start at zero.",
+      "id": "accumulate-prefix-counts",
+      "lean_fragment": "/-- Add counts of row prefixes reaching the same state and discard empty families. -/\ndef LewisWon43Advance {n : ℕ} (previous : Finset (LewisWon43State n × ℕ)) :\n    Finset (LewisWon43State n × ℕ) :=\n  let successors := previous.biUnion fun entry => (LewisWon43AllMasks n).image (LewisWon43AppendRow entry.1)\n  (successors.filter fun state => state.2 ≠ ∅).image fun state =>\n    (state, previous.sum fun entry =>\n      if LewisWon43AppendRow entry.1 state.1 = state then entry.2 else 0)\n\ndef LewisWon43PrefixCounts (n : ℕ) : ℕ → Finset (LewisWon43State n × ℕ)\n  | 0 => {((∅, {∅}), 1)}\n  | k + 1 => LewisWon43Advance (LewisWon43PrefixCounts n k)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "\\sum_{(U,\\mathcal F):\\,U\\in\\mathcal F}D_n(U,\\mathcal F)",
+      "id": "bottom-acceptance",
+      "lean_fragment": "/-- At the bottom boundary, every still-open vertical run must be occupied. -/\ndef LewisWon43RecurrenceCount (n : ℕ) : ℕ :=\n  ((LewisWon43PrefixCounts n n).filter fun entry => entry.1.1 ∈ entry.1.2).sum Prod.snd",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "\\Pr(\\text{at least one complete rook placement})\n = 2^{-n^2}\\sum_{(U,\\mathcal F):\\,U\\in\\mathcal F}D_n(U,\\mathcal F).",
+      "id": "rational-probability",
+      "lean_fragment": "/-- Lewis–Won Question 4.3, first part, for the uniform distribution on all square grids. -/\ndef wishpool_target_prop : Prop :=\n  ∀ n : ℕ, 0 < n →\n    (LewisWon43AdmittingCount n : ℚ) / (2 : ℚ) ^ (n * n) =\n    (LewisWon43RecurrenceCount n : ℚ) / (2 : ℚ) ^ (n * n)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-e17c190748f216b928748e7d61092a579d530960",
+  "reading": {
+    "en": {
+      "contribution": "The frozen statement gives a row-by-row calculation of this fraction. It groups board prefixes by the white columns of their last row and the ways their open vertical runs can already contain a rook. Each board that admits a complete placement contributes once, even if it admits several placements.",
+      "credit": "Joel Brewster Lewis and Robert Won posed Question 4.3 and gave small-grid counts on page 22 of Non-attacking rook placements on crossword grids (arXiv:2609.03081v1). Page 3 gives the grid and complete-placement definitions. The frozen statement supplies a row recurrence to answer their first question.",
+      "motivation": "If each square of a crossword board is independently colored black or white with equal probability, how often can rooks cover every horizontal and vertical white run exactly once? Lewis and Won ask for this fraction at each positive board size.",
+      "statement": "Fix $n\\ge 1$ and choose an $n\\times n$ grid uniformly. Use the following row recurrence to evaluate the probability that it admits a complete rook placement. A row mask is a subset of $[n] = \\{1,\\ldots,n\\}$. For a mask $W$, let $\\mathcal R(W)$ consist of the subsets of $W$ that meet each maximal interval of $W$ exactly once.\n\nThe table $D_0$ has a single entry of weight $1$ at $(\\varnothing,\\{\\varnothing\\})$. For every entry $(U,\\mathcal F)$ of $D_k$ and every next row mask $W\\subseteq[n]$, form\n$$\n\\mathcal F'=\\{(S\\cap W)\\cup R : S\\in\\mathcal F,\\ U\\setminus W\\subseteq S,\\ R\\in\\mathcal R(W),\\ R\\cap S=\\varnothing\\}.\n$$\nIf $\\mathcal F'\\ne\\varnothing$, add $D_k(U,\\mathcal F)$ to the entry $(W,\\mathcal F')$ of $D_{k+1}$. All entries of $D_{k+1}$ start at zero. Then the exact probability is\n$$\n\\Pr(\\text{at least one complete rook placement})\n = 2^{-n^2}\\sum_{(U,\\mathcal F):\\,U\\in\\mathcal F}D_n(U,\\mathcal F).\n$$",
+      "title": "Exact probability of a complete rook placement on a random square crossword grid (Lewis–Won Question 4.3, first part)"
+    },
+    "zh": {
+      "contribution": "冻结陈述给出逐行计算此比例的方法。把末行白列相同、开放纵向白格段的占用可能性也相同的棋盘前缀合并计数。一块棋盘即使允许多种完整摆放，也只计一次。",
+      "credit": "Joel Brewster Lewis 与 Robert Won 在《Non-attacking rook placements on crossword grids》（arXiv:2609.03081v1）第 22 页提出问题 4.3 并给出小棋盘计数。第 3 页定义了棋盘与完整摆放。冻结陈述用逐行递推精确回答首问。",
+      "motivation": "将填字棋盘的每一格独立等概率地涂成黑色或白色，有多大概率能摆放车，使每个横向和纵向白格段都恰好有一车？Lewis 和 Won 问的是每个正整数尺寸的这一比例。",
+      "statement": "固定 $n\\ge1$，均匀选取一块 $n\\times n$ 棋盘。用以下逐行递推精确求出棋盘容许完整车摆放的概率。行掩码是 $[n]=\\{1,\\ldots,n\\}$ 的子集。对行掩码 $W$，令 $\\mathcal R(W)$ 为 $W$ 的所有满足下述条件的子集。$W$ 的每段极大连续区间与该子集恰好相交于一个位置。\n\n表 $D_0$ 只在 $(\\varnothing,\\{\\varnothing\\})$ 处取值 $1$。对 $D_k$ 的每个条目 $(U,\\mathcal F)$ 和每个下一行掩码 $W\\subseteq[n]$，计算\n$$\n\\mathcal F'=\\{(S\\cap W)\\cup R : S\\in\\mathcal F,\\ U\\setminus W\\subseteq S,\\ R\\in\\mathcal R(W),\\ R\\cap S=\\varnothing\\}.\n$$\n若 $\\mathcal F'\\ne\\varnothing$，将 $D_k(U,\\mathcal F)$ 加到 $D_{k+1}$ 的 $(W,\\mathcal F')$ 条目。$D_{k+1}$ 的每个条目初始为零。所求精确概率为\n$$\n\\Pr(\\text{至少有一个完整摆放})\n = 2^{-n^2}\\sum_{(U,\\mathcal F):\\,U\\in\\mathcal F}D_n(U,\\mathcal F).\n$$",
+      "title": "均匀随机方形填字棋盘上存在完整车摆放的精确概率（Lewis–Won 问题 4.3 首问）"
+    }
+  },
+  "repository": "lean4human/L4H-20261214-094220-4389-LewisWonQuestion43ExactRookPlacementProbability",
+  "review_scope": {
+    "boundary_cases": "第零层只有一个空前缀，可能性族含唯一的空掩码。全黑棋盘沿此状态走到底并通过，单格白段的车由该白格强制。全白棋盘可沿对角线摆放，只有两个相邻白格的棋盘在 n≥2 时失败。底边将所有开放纵段视为结束。",
+    "correspondence": {
+      "conclusion": "存在完整摆放的棋盘比例恰为递推表在第 n 层所有满足 U∈F 的条目权重之和乘以 2 的负 n² 次幂。Lean 将两个自然数计数转为有理数，并除以同一个正分母。",
+      "correspondence": "冻结 README 的英文题面、假设、标题和来源与登记英文逐字一致。双语递推集合式逐字一致，末式仅替换概率事件的文字。正整数范围、行选择、初值、非空时加权、底边筛选和分母逐项对应目标。",
+      "definitions": "第 3 页允许任意黑白方格数组，横词和纵词是同行或同列内的极大连续白格段。目标用白格有限集表示棋盘，用同一行或列的闭区间全白判定同段，再用每段恰有一车定义完整性。",
+      "hypotheses": "任意正整数 n，每块 n×n 黑白棋盘等权。样本包含全黑、全白和只有单格白段的棋盘，且任意行掩码都可出现。",
+      "reviewer": "site-review-_eqjB_1eGeiD0WmCI-Puqc7CcMluJmBHbO-Co_3oaYc",
+      "scope": "冻结稿对应固定 n 的无条件存在概率。论文第 22 页随后另问 n 趋于无穷的行为和摆放数的期望，第 23 页另讨论按黑格数或密度条件化。Lewis 与 Won 获得首问、定义与小规模计数的出处归功，逐行递推是冻结题面对首问的具体化。",
+      "source_statement": "arXiv:2609.03081v1 第 4.3 节印刷及 PDF 第 22 页，固定文本第 1122 行。原句为“Question 4.3. Fix a positive integer n. What fraction of n × n grids admit a rook placement?” 第 3 页规定后文的 rook placement 指完整非攻击摆放。"
+    },
+    "dependencies": "冻结目标依赖 Mathlib 和本地有限集定义。论文第 3 页的完美匹配等价用于独立枚举。固定旧评审记录的稀疏上界、固定密度极限、置换棋盘结论和摆放数可实现性各有不同的假设或结论，因而不直接给出冻结等式。",
+    "domains": "尺寸、层数及权重在自然数中，棋盘格用 Fin n 的笛卡尔积。Fin n 的索引从零开始，与题面的从一开始相差一个单位。行、开放纵段占用及其可能性族用有限集合，概率在有理数中。",
+    "nonvacuity": "任意正尺寸有全黑和全白的成功棋盘。独立完美匹配枚举与行递推在 n 为 1、2、3、4 时均得成功棋盘数 2、12、217、12982。二阶概率为四分之三，期望摆放数为十六分之十三。",
+    "preparer": "site-publication-e17c190748f216b928748e7d61092a579d530960",
+    "reviewer": "site-review-_eqjB_1eGeiD0WmCI-Puqc7CcMluJmBHbO-Co_3oaYc",
+    "source_sha256": "709d819913b7ec8f2815f06193352c00f78936cc096fcf8bbda3eebd6eebb90d",
+    "target_digest": "8f0b00a844b1149e3b89f23f2ae2ef4f7456684cc11a6197368d87bf1765f98b"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Joel Brewster Lewis",
+      "Robert Won"
+    ],
+    "locator": "Section 4.3, Question 4.3, first part, printed and PDF page 22.",
+    "path": "README.md",
+    "prior_credit": "Lewis and Won posed the exact-probability question in arXiv v1 and gave small-grid counts on page 22.",
+    "revision": "e17c190748f216b928748e7d61092a579d530960",
+    "sha256": "709d819913b7ec8f2815f06193352c00f78936cc096fcf8bbda3eebd6eebb90d"
+  },
+  "source_digest": "709d819913b7ec8f2815f06193352c00f78936cc096fcf8bbda3eebd6eebb90d",
+  "sources": {
+    "README.md": {
+      "sha256": "709d819913b7ec8f2815f06193352c00f78936cc096fcf8bbda3eebd6eebb90d"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nabbrev LewisWon43Cell (n : ℕ) := Fin n × Fin n\n\ndef LewisWon43SameAcross {n : ℕ} (W : Finset (LewisWon43Cell n))\n    (c d : LewisWon43Cell n) : Prop :=\n  c.1 = d.1 ∧ ∀ j : Fin n, min c.2 d.2 ≤ j → j ≤ max c.2 d.2 → (c.1, j) ∈ W\n\ndef LewisWon43SameDown {n : ℕ} (W : Finset (LewisWon43Cell n))\n    (c d : LewisWon43Cell n) : Prop :=\n  c.2 = d.2 ∧ ∀ i : Fin n, min c.1 d.1 ≤ i → i ≤ max c.1 d.1 → (i, c.2) ∈ W\n\n/-- Each maximal horizontal and vertical white run contains exactly one rook. -/\ndef LewisWon43IsComplete {n : ℕ} (W R : Finset (LewisWon43Cell n)) : Prop :=\n  R ⊆ W ∧\n  ∀ c ∈ W,\n    (∃! d : LewisWon43Cell n, d ∈ R ∧ LewisWon43SameAcross W c d) ∧\n    (∃! d : LewisWon43Cell n, d ∈ R ∧ LewisWon43SameDown W c d)\n\n/-- The numerator obtained by counting successful boards in the uniform sample space. -/\nnoncomputable def LewisWon43AdmittingCount (n : ℕ) : ℕ := by\n  classical\n  exact ((Finset.univ : Finset (LewisWon43Cell n)).powerset.filter\n    (fun W => ∃ R : Finset (LewisWon43Cell n), LewisWon43IsComplete W R)).card\n\nabbrev LewisWon43Mask (n : ℕ) := Finset (Fin n)\n\n/-- Last row's white columns and the family of possible occupied vertical-run masks. -/\nabbrev LewisWon43State (n : ℕ) := LewisWon43Mask n × Finset (LewisWon43Mask n)\n\ndef LewisWon43AllMasks (n : ℕ) : Finset (LewisWon43Mask n) :=\n  (Finset.univ : LewisWon43Mask n).powerset\n\ndef LewisWon43Interval {n : ℕ} (c d : Fin n) : LewisWon43Mask n :=\n  Finset.univ.filter fun j => min c d ≤ j ∧ j ≤ max c d\n\n/-- Choose one rook from each horizontal white run of the new row. -/\ndef LewisWon43RowChoices {n : ℕ} (W : LewisWon43Mask n) : Finset (LewisWon43Mask n) :=\n  W.powerset.filter fun R =>\n    (W.filter fun c => (R.filter fun d => LewisWon43Interval c d ⊆ W).card = 1) = W\n\n/-- A vertical run that ends must be occupied. A continuing run cannot take a second rook. -/\ndef LewisWon43AppendRow {n : ℕ} (state : LewisWon43State n) (W : LewisWon43Mask n) :\n    LewisWon43State n :=\n  let (U, family) := state\n  (W, (family.filter fun S => (U \\ W) ⊆ S).biUnion fun S =>\n    ((LewisWon43RowChoices W).filter fun R => R ∩ S = ∅).image fun R => (S ∩ W) ∪ R)\n\n/-- Add counts of row prefixes reaching the same state and discard empty families. -/\ndef LewisWon43Advance {n : ℕ} (previous : Finset (LewisWon43State n × ℕ)) :\n    Finset (LewisWon43State n × ℕ) :=\n  let successors := previous.biUnion fun entry => (LewisWon43AllMasks n).image (LewisWon43AppendRow entry.1)\n  (successors.filter fun state => state.2 ≠ ∅).image fun state =>\n    (state, previous.sum fun entry =>\n      if LewisWon43AppendRow entry.1 state.1 = state then entry.2 else 0)\n\ndef LewisWon43PrefixCounts (n : ℕ) : ℕ → Finset (LewisWon43State n × ℕ)\n  | 0 => {((∅, {∅}), 1)}\n  | k + 1 => LewisWon43Advance (LewisWon43PrefixCounts n k)\n\n/-- At the bottom boundary, every still-open vertical run must be occupied. -/\ndef LewisWon43RecurrenceCount (n : ℕ) : ℕ :=\n  ((LewisWon43PrefixCounts n n).filter fun entry => entry.1.1 ∈ entry.1.2).sum Prod.snd\n\n/-- Lewis–Won Question 4.3, first part, for the uniform distribution on all square grids. -/\ndef wishpool_target_prop : Prop :=\n  ∀ n : ℕ, 0 < n →\n    (LewisWon43AdmittingCount n : ℚ) / (2 : ℚ) ^ (n * n) =\n    (LewisWon43RecurrenceCount n : ℚ) / (2 : ℚ) ^ (n * n)\n",
+    "state": "preparing",
+    "target_digest": "8f0b00a844b1149e3b89f23f2ae2ef4f7456684cc11a6197368d87bf1765f98b"
+  },
+  "target_id": "proposition"
+}

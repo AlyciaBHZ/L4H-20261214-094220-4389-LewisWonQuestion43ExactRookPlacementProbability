@@ -9,5 +9,34 @@
   "harness_revision": "4b61356bc65d05ed90cee2f342db5cae1e8c2381",
   "repository": "lean4human/L4H-20261214-094220-4389-LewisWonQuestion43ExactRookPlacementProbability",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "state": "preparing",
+      "target_digest": "8f0b00a844b1149e3b89f23f2ae2ef4f7456684cc11a6197368d87bf1765f98b",
+      "source": {
+        "revision": "e17c190748f216b928748e7d61092a579d530960",
+        "path": "README.md",
+        "sha256": "709d819913b7ec8f2815f06193352c00f78936cc096fcf8bbda3eebd6eebb90d",
+        "authors": [
+          "Joel Brewster Lewis",
+          "Robert Won"
+        ],
+        "locator": "Section 4.3, Question 4.3, first part, printed and PDF page 22.",
+        "prior_credit": "Lewis and Won posed the exact-probability question in arXiv v1 and gave small-grid counts on page 22."
+      },
+      "reading": {
+        "en": {
+          "statement": "Fix $n\\ge 1$ and choose an $n\\times n$ grid uniformly. Use the following row recurrence to evaluate the probability that it admits a complete rook placement. A row mask is a subset of $[n] = \\{1,\\ldots,n\\}$. For a mask $W$, let $\\mathcal R(W)$ consist of the subsets of $W$ that meet each maximal interval of $W$ exactly once.\n\nThe table $D_0$ has a single entry of weight $1$ at $(\\varnothing,\\{\\varnothing\\})$. For every entry $(U,\\mathcal F)$ of $D_k$ and every next row mask $W\\subseteq[n]$, form\n$$\n\\mathcal F'=\\{(S\\cap W)\\cup R : S\\in\\mathcal F,\\ U\\setminus W\\subseteq S,\\ R\\in\\mathcal R(W),\\ R\\cap S=\\varnothing\\}.\n$$\nIf $\\mathcal F'\\ne\\varnothing$, add $D_k(U,\\mathcal F)$ to the entry $(W,\\mathcal F')$ of $D_{k+1}$. All entries of $D_{k+1}$ start at zero. Then the exact probability is\n$$\n\\Pr(\\text{at least one complete rook placement})\n = 2^{-n^2}\\sum_{(U,\\mathcal F):\\,U\\in\\mathcal F}D_n(U,\\mathcal F).\n$$",
+          "title": "Exact probability of a complete rook placement on a random square crossword grid (Lewis–Won Question 4.3, first part)",
+          "value": "The row recurrence evaluates the success probability at every positive size by grouping board prefixes that have the same possible vertical-run occupations."
+        },
+        "zh": {
+          "statement": "固定 $n\\ge1$，均匀选取一块 $n\\times n$ 棋盘。用以下逐行递推精确求出棋盘容许完整车摆放的概率。行掩码是 $[n]=\\{1,\\ldots,n\\}$ 的子集。对行掩码 $W$，令 $\\mathcal R(W)$ 为 $W$ 的所有满足下述条件的子集。$W$ 的每段极大连续区间与该子集恰好相交于一个位置。\n\n表 $D_0$ 只在 $(\\varnothing,\\{\\varnothing\\})$ 处取值 $1$。对 $D_k$ 的每个条目 $(U,\\mathcal F)$ 和每个下一行掩码 $W\\subseteq[n]$，计算\n$$\n\\mathcal F'=\\{(S\\cap W)\\cup R : S\\in\\mathcal F,\\ U\\setminus W\\subseteq S,\\ R\\in\\mathcal R(W),\\ R\\cap S=\\varnothing\\}.\n$$\n若 $\\mathcal F'\\ne\\varnothing$，将 $D_k(U,\\mathcal F)$ 加到 $D_{k+1}$ 的 $(W,\\mathcal F')$ 条目。$D_{k+1}$ 的每个条目初始为零。所求精确概率为\n$$\n\\Pr(\\text{至少有一个完整摆放})\n = 2^{-n^2}\\sum_{(U,\\mathcal F):\\,U\\in\\mathcal F}D_n(U,\\mathcal F).\n$$",
+          "title": "均匀随机方形填字棋盘上存在完整车摆放的精确概率（Lewis–Won 问题 4.3 首问）",
+          "value": "逐行递推将纵向白格段的占用可能性相同的棋盘前缀合并，可求任意正整数尺寸的存在概率。"
+        }
+      }
+    }
+  }
 }
